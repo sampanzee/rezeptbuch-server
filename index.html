@@ -47,6 +47,32 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:16px 0 5px}
 .thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .item .t{font-weight:500;font-size:16px;line-height:1.3}
 .item .m{font-size:13px;color:var(--muted);margin-top:3px}
+.cook{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 16px}
+.cook-head{position:sticky;top:0;background:var(--bg);z-index:6;padding:10px 0 8px}
+.cook-head .row{justify-content:space-between}
+.cook-head .ct{font-size:14px;color:var(--muted);text-align:center;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cook-head .x{min-width:44px;font-size:15px}
+.prog{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog span{display:block;height:100%;background:var(--accent);transition:width .25s}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tpill{display:inline-flex;align-items:center;gap:6px;border-radius:18px;padding:6px 12px;min-height:36px;font-size:15px;font-variant-numeric:tabular-nums;background:var(--accent-bg);color:var(--accent);border:none;font-weight:500}
+.tpill.done{background:var(--danger);color:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.cook-body{flex:1;padding:18px 0 140px}
+.snum{font-size:14px;color:var(--muted);margin-bottom:6px}
+.stext{font-size:24px;line-height:1.45;font-weight:500;letter-spacing:-.005em}
+@media (min-width:700px){.stext{font-size:28px}}
+.singr{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.singr span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px}
+.singr b{font-weight:600}
+.tbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tbtns button{font-size:16px;min-height:46px;border-color:var(--accent);color:var(--accent)}
+.cook-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:7}
+.cook-nav button{flex:1;min-height:56px;font-size:18px}
+.cook-nav button.primary{flex:2}
+.cook .ing{font-size:17px}
+.donebox{text-align:center;padding:30px 0}
+.donebox .big{font-size:30px;font-weight:600;margin:10px 0}
 .planrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;user-select:none}
 .planrow.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .planrow .thumb{width:52px;height:52px}
@@ -207,6 +233,8 @@ const IC = {
   link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  pot:'<path d="M4 10h16v6a4 4 0 01-4 4H8a4 4 0 01-4-4z"/><path d="M2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
   cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 11h11l2-8H6.2"/>',
   chef:'<path d="M7 14a4 4 0 01-1-7.9A5 5 0 0116 5a4 4 0 011 9v5H7z"/><path d="M7 17h10"/>'
 };
@@ -214,8 +242,9 @@ const ico = (n, cls="ico") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidd
 
 const IMG_MAX = 5;
 let dbChecked = false;
-const APP_VERSION = "2.1.1";
+const APP_VERSION = "2.2";
 const CHANGELOG = [
+  ["2.2", ["Neu: Kochmodus – in jedem Rezept „Kochen starten“. Erst Zutaten bereitstellen, dann Schritt für Schritt in großer Schrift, mit den passenden Mengen zu jedem Schritt.", "Steht im Schritt eine Zeit (z. B. „15 Minuten backen“), gibt es einen Timer-Knopf. Mehrere Timer können gleichzeitig laufen und klingeln mit Ton und Vibration.", "Das Display bleibt im Kochmodus an. Weiterblättern auch per Wischen."]],
   ["2.1.1", ["Unter Zahnrad → „Was ist neu?“ siehst du jetzt alle Neuerungen.", "Der Hinweis nach einem Update erscheint zuverlässig, auch wenn die App direkt in einem Rezept startet."]],
   ["2.1", ["Neu: „Planen“ (oben in der Liste). Mehrere Rezepte auswählen – z. B. alle Plätzchen fürs Wochenende –, die Zutaten werden zusammengerechnet und landen per Knopfdruck auf eurer Einkaufsliste in Notes.", "Was schon im Schrank ist, einfach abwählen."]],
   ["2.0", ["PDFs lassen sich jetzt direkt teilen (z. B. per WhatsApp) oder herunterladen – auch auf Handys, bei denen bisher nur eine weiße Seite kam.", "Die App aktualisiert sich ab jetzt von selbst."]],
@@ -438,6 +467,7 @@ function render(){
   else if (view === "login") app.innerHTML = loginView();
   else if (view === "cats") app.innerHTML = catsView();
   else if (view === "plan") app.innerHTML = planView();
+  else if (view === "cook") { app.innerHTML = cookView(); updateTimerBar(); }
   else if (view === "shop") app.innerHTML = shopView();
 }
 function banner(){ return ""; }
@@ -589,7 +619,7 @@ function detailView(r){
     ${tips}${srcLine}
   </div>
   ${navBottom(r)}
-  <div class="actions"><button class="primary" data-a="pdf">${ico("file")} Als PDF (A4)</button><button data-a="del" class="danger">${ico("trash")} Löschen</button></div>`;
+  <div class="actions" style="flex-direction:column"><button class="primary wide" data-a="cookstart" style="min-height:52px;font-size:17px">${ico("pot")} Kochen starten</button><div class="row" style="gap:8px"><button data-a="pdf" style="flex:1">${ico("file")} Als PDF (A4)</button><button data-a="del" class="danger" style="flex:1">${ico("trash")} Löschen</button></div></div>`;
 }
 function ensureHero(){}
 
@@ -1310,6 +1340,130 @@ async function pdfBook(cats, chapters){
   } catch (e) { hideBusy(); toast("PDF konnte nicht erstellt werden."); console.error(e); }
 }
 
+/* ---------- Kochmodus ---------- */
+let cook = null; // { id, servings, kcalPP, step, checked:Set }
+let timers = []; try { timers = JSON.parse(localStorage.getItem("rbTimers")) || []; } catch (e) { timers = []; }
+function saveTimers(){ try { localStorage.setItem("rbTimers", JSON.stringify(timers)); } catch (e) {} }
+let wakeLock = null, audioCtx = null, alarmLoop = null, timerTick = null;
+async function keepAwake(on){
+  try {
+    if (on && "wakeLock" in navigator && document.visibilityState === "visible") { if (!wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } }
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+function unlockAudio(){ try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} }
+function beep(){
+  try {
+    if (!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const s = t0 + i * 0.35; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.5, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.25);
+      o.start(s); o.stop(s + 0.3);
+    }
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+}
+function fmtClock(sec){ sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(s).padStart(2, "0"); }
+function startTimer(sec, label){
+  unlockAudio();
+  timers.push({ id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), label, end: Date.now() + sec * 1000, total: sec, done: false });
+  saveTimers(); ensureTick(); updateTimerBar(); toast("Timer läuft: " + label + " · " + fmtClock(sec));
+}
+function ensureTick(){ if (!timerTick) timerTick = setInterval(tickTimers, 500); tickTimers(); }
+function tickTimers(){
+  let ringing = false;
+  for (const t of timers) { if (!t.done && Date.now() >= t.end) { t.done = true; saveTimers(); } if (t.done) ringing = true; }
+  if (ringing && !alarmLoop) { beep(); alarmLoop = setInterval(beep, 2500); }
+  if (!ringing && alarmLoop) { clearInterval(alarmLoop); alarmLoop = null; }
+  if (!timers.length && timerTick) { clearInterval(timerTick); timerTick = null; }
+  updateTimerBar();
+}
+function updateTimerBar(){
+  const el = $("#tbar"); if (!el) return;
+  el.innerHTML = timers.map(t => `<button class="tpill${t.done ? " done" : ""}" data-a="timertap" data-id="${t.id}">${ico("timer")} ${esc(t.label)} · ${t.done ? "fertig!" : fmtClock((t.end - Date.now()) / 1000)}</button>`).join("");
+}
+function stepTimes(text){
+  const out = []; const seen = new Set();
+  const add = (sec, label) => { if (sec > 0 && sec <= 24 * 3600 && !seen.has(sec)) { seen.add(sec); out.push({ sec, label }); } };
+  const t = String(text || "");
+  if (/halbe[n]?\s+stunde/i.test(t)) add(1800, "30 Min");
+  if (/(?:^|[^\d,.])(?:eine|einer|1)\s+(?:dreiviertel\s+)?stunde\b/i.test(t) && !/dreiviertel/i.test(t)) add(3600, "1 Std");
+  if (/dreiviertel\s+stunde/i.test(t)) add(2700, "45 Min");
+  const re = /(\d+(?:[.,]\d+)?)(?:\s*(?:-|–|bis)\s*(\d+(?:[.,]\d+)?))?\s*(stunden|stunde|std\.?|minuten|minute|min\.?|sekunden|sek\.?)(?![a-zäöü])/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    const v = parseFloat(m[1].replace(",", ".")); const u = m[3].toLowerCase();
+    const mul = u.startsWith("st") ? 3600 : u.startsWith("se") ? 1 : 60;
+    const sec = Math.round(v * mul);
+    const unitLabel = mul === 3600 ? "Std" : mul === 1 ? "Sek" : "Min";
+    add(sec, de(v) + " " + unitLabel);
+  }
+  return out;
+}
+function ingKeys(name){
+  const n = String(name || "").toLowerCase().replace(/[()]/g, " ").trim();
+  const words = n.split(/[\s,/-]+/).filter(w => w.length >= 2);
+  const last = words[words.length - 1] || n;
+  const stem = w => w.length > 4 ? w.replace(/(en|er|n|e|s)$/, "") : w;
+  const keys = new Set([n]);
+  if (last.length >= 3) keys.add(stem(last));
+  if (last === "ei" || last === "eier" || last === "eigelb" || last === "eiweiß") keys.add(last === "eier" ? "ei" : last);
+  return [...keys].filter(Boolean);
+}
+function stepIngredients(r, text, f){
+  const t = " " + String(text || "").toLowerCase() + " ";
+  const out = [];
+  for (const g of arr(r.groups)) for (const it of arr(g.items)) {
+    const hit = ingKeys(it.name).some(k => {
+      const esc2 = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp("(^|[^a-zäöüß])" + esc2 + (k.length <= 3 ? "(er|s)?(?![a-zäöüß])" : "[a-zäöüß]*"), "i").test(t);
+    });
+    // zusammengesetzte Wörter: „Spinat“ im Text passt zu „Blattspinat“, „Sahne“ zu „Schlagsahne“
+    let hit2 = hit;
+    if (!hit2) {
+      const lastW = (String(it.name || "").toLowerCase().split(/[\s,/-]+/).filter(Boolean).pop() || "");
+      hit2 = lastW.length >= 6 && (t.match(/[a-zäöüß]{4,}/g) || []).some(w => { const s = w.length > 4 ? w.replace(/(en|er|n|e|s)$/, "") : w; return s.length >= 4 && s !== lastW && lastW.endsWith(s); });
+    }
+    if (hit2 && !out.some(o => o.name === it.name)) out.push({ name: it.name, qty: fmtQty(it, f) });
+  }
+  return out;
+}
+function cookView(){
+  const r = recipes.find(x => x.id === (cook && cook.id));
+  if (!r) { view = "list"; return listView(); }
+  const steps = arr(r.steps), n = steps.length;
+  const f = factorFor(r, cook.servings, cook.kcalPP);
+  const sv = Number.isInteger(cook.servings) ? cook.servings : de(round(cook.servings, 1));
+  const pct = cook.step < 0 ? 0 : cook.step >= n ? 100 : Math.round(((cook.step + 1) / n) * 100);
+  const head = `<div class="cook-head"><div class="row"><button class="ghost x" data-a="cookexit">✕ Ende</button><div class="ct">${esc(r.title)}</div><span style="min-width:44px"></span></div><div class="prog"><span style="width:${pct}%"></span></div><div class="tbar" id="tbar"></div></div>`;
+  let body = "", nav = "";
+  if (cook.step < 0) {
+    const ings = arr(r.groups).map((g, gi) => `${g.name ? `<div class="gname">${esc(g.name)}</div>` : ""}${arr(g.items).map((it, ii) => { const k = gi + "-" + ii; return `<div class="ing${cook.checked.has(k) ? " on" : ""}" data-a="cooking" data-k="${k}"><span class="box"></span><span class="n">${esc(it.name)}${it.note ? ` <small>${esc(it.note)}</small>` : ""}</span><span class="a">${esc(fmtQty(it, f))}</span></div>`; }).join("")}`).join("");
+    body = `<div class="snum">Vorbereitung · für ${esc(String(sv))} ${esc(r.servingsUnit || "Portionen")}</div><div class="stext" style="font-size:22px">Stell alles bereit und hak ab, was du hast.</div><div style="margin-top:14px">${ings || '<p class="hint">Keine Zutaten erfasst.</p>'}</div>`;
+    nav = `<button class="primary" data-a="cooknext">Los geht's ›</button>`;
+  } else if (cook.step >= n) {
+    body = `<div class="donebox"><div style="font-size:44px">🍽️</div><div class="big">Guten Appetit!</div><p class="hint" style="font-size:15px">${esc(r.title)} ist fertig.</p></div>${arr(r.tips).length ? `<div class="tips"><b style="font-weight:600">Tipps</b><ul>${r.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}`;
+    nav = `<button data-a="cookprev">‹ Zurück</button><button class="primary" data-a="cookexit">Fertig</button>`;
+  } else {
+    const text = steps[cook.step];
+    const ing = stepIngredients(r, text, f);
+    const tms = stepTimes(text);
+    body = `<div class="snum">Schritt ${cook.step + 1} von ${n}</div><div class="stext">${esc(text)}</div>
+      ${ing.length ? `<div class="singr">${ing.map(i => `<span>${i.qty ? `<b>${esc(i.qty)}</b> ` : ""}${esc(i.name)}</span>`).join("")}</div>` : ""}
+      ${tms.length ? `<div class="tbtns">${tms.map(t => `<button data-a="cooktimer" data-s="${t.sec}" data-l="${esc("Schritt " + (cook.step + 1))}">${ico("timer")} ${esc(t.label)} Timer</button>`).join("")}</div>` : ""}`;
+    nav = `<button data-a="cookprev">‹ Zurück</button><button class="primary" data-a="cooknext">${cook.step === n - 1 ? "Fertig ✓" : "Weiter ›"}</button>`;
+  }
+  return `<div class="cook">${head}<div class="cook-body">${body}</div><div class="cook-nav">${nav}</div></div>`;
+}
+function cookGo(d){
+  const r = recipes.find(x => x.id === cook.id); if (!r) return;
+  const n = arr(r.steps).length;
+  cook.step = Math.max(-1, Math.min(n, cook.step + d));
+  render(); window.scrollTo(0, 0);
+}
+
 /* ---------- Planen & Einkaufsliste ---------- */
 function planCount(){ return Object.keys(plan.sel).filter(id => recipes.some(r => r.id === id)).length; }
 function planView(){
@@ -1480,6 +1634,29 @@ const H = {
   open(el){ curId = el.dataset.id; view = "detail"; location.hash = "r-" + curId; render(); window.scrollTo(0, 0); },
   back(){ setTimeout(maybeChangelog, 0); if (view === "detail") { if (location.hash) location.hash = ""; } if (view === "shop") { view = "plan"; } else if (view === "cats") { view = "settings"; } else if (view === "settings" && prevView === "import") { view = "import"; } else view = "list"; render(); window.scrollTo(0, 0); },
   cat(el){ setCatFilter(el.dataset.c); render(); },
+  cookstart(){
+    const r = recipes.find(x => x.id === curId); if (!r) return;
+    const s = getVS(r);
+    cook = { id: r.id, servings: s.servings, kcalPP: s.kcalPP, step: -1, checked: new Set() };
+    unlockAudio(); view = "cook"; render(); window.scrollTo(0, 0); keepAwake(true); if (timers.length) ensureTick();
+  },
+  cooknext(){ cookGo(1); },
+  cookprev(){ cookGo(-1); },
+  cooking(el){ const k = el.dataset.k; cook.checked.has(k) ? cook.checked.delete(k) : cook.checked.add(k); el.classList.toggle("on"); },
+  cooktimer(el){ startTimer(Number(el.dataset.s), el.dataset.l); },
+  async timertap(el){
+    const t = timers.find(x => x.id === el.dataset.id); if (!t) return;
+    if (t.done) { timers = timers.filter(x => x !== t); saveTimers(); tickTimers(); return; }
+    $("#layer").innerHTML = `<div class="ov"><div class="dlg"><p style="font-weight:600;font-size:17px;margin:0 0 4px">${esc(t.label)}</p><p class="hint" style="margin:0 0 14px">noch ${fmtClock((t.end - Date.now()) / 1000)}</p><div style="display:flex;flex-direction:column;gap:8px"><button class="wide" data-a="timerplus" data-id="${t.id}">+1 Minute</button><button class="wide danger" data-a="timerstop" data-id="${t.id}">Timer beenden</button><button class="ghost wide" data-a="fileclose">Schließen</button></div></div></div>`;
+  },
+  timerplus(el){ const t = timers.find(x => x.id === el.dataset.id); if (t) { t.end += 60000; saveTimers(); } hideBusy(); tickTimers(); },
+  timerstop(el){ timers = timers.filter(x => x.id !== el.dataset.id); saveTimers(); hideBusy(); tickTimers(); },
+  async cookexit(){
+    const running = timers.filter(t => !t.done).length;
+    if (running && !(await ask(running === 1 ? "Ein Timer läuft noch. Kochmodus beenden und Timer stoppen?" : running + " Timer laufen noch. Kochmodus beenden und Timer stoppen?", "Beenden", true))) return;
+    timers = []; saveTimers(); tickTimers(); keepAwake(false);
+    cook = null; view = "detail"; render(); window.scrollTo(0, 0);
+  },
   plan(){ view = "plan"; shopOff = null; if (location.hash) location.hash = ""; render(); window.scrollTo(0, 0); },
   plancat(el){ planFilter = el.dataset.c; render(); },
   plantoggle(el, e){ if (e.target.closest(".stepper")) return; const id = el.dataset.id; const r = recipes.find(x => x.id === id); if (!r) return; if (plan.sel[id] != null) delete plan.sel[id]; else plan.sel[id] = r.servings || 4; savePlan(); const y = window.scrollY; render(); window.scrollTo(0, y); },
@@ -1557,17 +1734,18 @@ document.addEventListener("paste", e => {
 let swipe = null;
 document.addEventListener("touchstart", e => {
   swipe = null;
-  if (view !== "detail" || e.touches.length !== 1) return;
+  if ((view !== "detail" && view !== "cook") || e.touches.length !== 1) return;
   const t = e.touches[0];
   if (t.clientX < 28 || t.clientX > window.innerWidth - 28) return; // Rand: System-Zurückgeste
   if (e.target.closest && e.target.closest("input,textarea,.stepper,label,.navbar")) return;
   swipe = { x: t.clientX, y: t.clientY, t: Date.now() };
 }, { passive: true });
 document.addEventListener("touchend", e => {
-  if (!swipe || view !== "detail") return;
+  if (!swipe || (view !== "detail" && view !== "cook")) return;
   const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, dt = Date.now() - swipe.t;
   swipe = null;
   if (Math.abs(dx) < 90 || Math.abs(dy) > 45 || dt > 700) return;
+  if (view === "cook") { cookGo(dx < 0 ? 1 : -1); return; }
   const r = recipes.find(x => x.id === curId); if (!r) return;
   const v = navInfo(r); const target = dx < 0 ? v.next : v.prev; if (!target) return;
   curId = target.id; location.hash = "r-" + curId; render(); window.scrollTo(0, 0);
@@ -1604,6 +1782,7 @@ document.addEventListener("submit", async e => {
   catch (x) { err.textContent = (x && x.message) || (x && x.code === "network" ? "Server nicht erreichbar." : "Anmeldung fehlgeschlagen."); }
   finally { btn.disabled = false; }
 });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (view === "cook") keepAwake(true); if (timers.length) ensureTick(); } });
 function showChangelog(){
   let seen = ""; try { seen = localStorage.getItem("rbSeenVersion") || ""; } catch (e) {}
   if (seen === APP_VERSION) return;
