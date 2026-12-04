@@ -47,6 +47,8 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:16px 0 5px}
 .thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .item .t{font-weight:500;font-size:16px;line-height:1.3}
 .item .m{font-size:13px;color:var(--muted);margin-top:3px}
+.awake{font-size:14px;padding:7px 11px;min-height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.awake.on{background:var(--amber-bg);color:var(--amber);border-color:transparent;font-weight:500}
 .cook{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 16px}
 .cook-head{position:sticky;top:0;background:var(--bg);z-index:6;padding:10px 0 8px}
 .cook-head .row{justify-content:space-between}
@@ -233,6 +235,7 @@ const IC = {
   link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   pot:'<path d="M4 10h16v6a4 4 0 01-4 4H8a4 4 0 01-4-4z"/><path d="M2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
   timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
   cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 11h11l2-8H6.2"/>',
@@ -242,8 +245,9 @@ const ico = (n, cls="ico") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidd
 
 const IMG_MAX = 5;
 let dbChecked = false;
-const APP_VERSION = "2.2";
+const APP_VERSION = "2.2.1";
 const CHANGELOG = [
+  ["2.2.1", ["Neu: Knopf „Display“ oben im Rezept. Eingeschaltet bleibt das Display an, solange die App offen ist – auch ohne Kochmodus. Die Einstellung bleibt gespeichert, bis du sie wieder ausschaltest."]],
   ["2.2", ["Neu: Kochmodus – in jedem Rezept „Kochen starten“. Erst Zutaten bereitstellen, dann Schritt für Schritt in großer Schrift, mit den passenden Mengen zu jedem Schritt.", "Steht im Schritt eine Zeit (z. B. „15 Minuten backen“), gibt es einen Timer-Knopf. Mehrere Timer können gleichzeitig laufen und klingeln mit Ton und Vibration.", "Das Display bleibt im Kochmodus an. Weiterblättern auch per Wischen."]],
   ["2.1.1", ["Unter Zahnrad → „Was ist neu?“ siehst du jetzt alle Neuerungen.", "Der Hinweis nach einem Update erscheint zuverlässig, auch wenn die App direkt in einem Rezept startet."]],
   ["2.1", ["Neu: „Planen“ (oben in der Liste). Mehrere Rezepte auswählen – z. B. alle Plätzchen fürs Wochenende –, die Zutaten werden zusammengerechnet und landen per Knopfdruck auf eurer Einkaufsliste in Notes.", "Was schon im Schrank ist, einfach abwählen."]],
@@ -458,6 +462,7 @@ async function importBackup(file){
 
 /* ---------- Ansichten ---------- */
 function render(){
+  setTimeout(applyAwake, 0);
   const app = $("#app");
   if (view === "list") app.innerHTML = listView();
   else if (view === "detail") { const r = recipes.find(x => x.id === curId); if (!r) { view = "list"; return render(); } app.innerHTML = detailView(r); ensureHero(r); }
@@ -605,7 +610,7 @@ function detailView(r){
   const tips = arr(r.tips).length ? `<div class="tips"><b style="font-weight:600">Tipps</b><ul>${r.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
   const srcLine = (r.source || r.sourceUrl) ? `<div class="src">Quelle: ${esc(r.source || "")}${r.sourceUrl ? ` <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceUrl.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60))}</a>` : ""}</div>` : "";
   const sv = Number.isInteger(s.servings) ? s.servings : de(round(s.servings, 1));
-  return `${banner()}<div class="top"><button class="ghost" data-a="back" style="padding-left:4px">${ico("back")} Rezepte</button><button class="ghost" data-a="edit">${ico("edit")} Bearbeiten</button></div>
+  return `${banner()}<div class="top"><button class="ghost" data-a="back" style="padding-left:4px">${ico("back")} Rezepte</button><div class="row" style="gap:4px"><button class="awake${stayAwake ? " on" : ""}" data-a="awake" aria-pressed="${stayAwake}" aria-label="Display anlassen">${ico("sun")} ${stayAwake ? "Display an" : "Display"}</button><button class="ghost" data-a="edit" aria-label="Bearbeiten">${ico("edit")}</button></div></div>
   ${navBar(r)}
   <div class="rcard">${hero}
     <h1 class="rtitle">${esc(r.title)}</h1>${r.description ? `<p class="rdesc">${esc(r.description)}</p>` : ""}
@@ -1345,6 +1350,8 @@ let cook = null; // { id, servings, kcalPP, step, checked:Set }
 let timers = []; try { timers = JSON.parse(localStorage.getItem("rbTimers")) || []; } catch (e) { timers = []; }
 function saveTimers(){ try { localStorage.setItem("rbTimers", JSON.stringify(timers)); } catch (e) {} }
 let wakeLock = null, audioCtx = null, alarmLoop = null, timerTick = null;
+let stayAwake = false; try { stayAwake = localStorage.getItem("rbAwake") === "1"; } catch (e) {}
+function applyAwake(){ keepAwake(stayAwake || view === "cook"); }
 async function keepAwake(on){
   try {
     if (on && "wakeLock" in navigator && document.visibilityState === "visible") { if (!wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } }
@@ -1640,6 +1647,14 @@ const H = {
     cook = { id: r.id, servings: s.servings, kcalPP: s.kcalPP, step: -1, checked: new Set() };
     unlockAudio(); view = "cook"; render(); window.scrollTo(0, 0); keepAwake(true); if (timers.length) ensureTick();
   },
+  awake(el){
+    if (!("wakeLock" in navigator)) { toast("Dieser Browser kann das Display nicht anlassen – bitte die App in Chrome öffnen.", 4500); return; }
+    stayAwake = !stayAwake; try { localStorage.setItem("rbAwake", stayAwake ? "1" : "0"); } catch (e) {}
+    el.classList.toggle("on", stayAwake); el.setAttribute("aria-pressed", String(stayAwake));
+    el.innerHTML = ico("sun") + (stayAwake ? " Display an" : " Display");
+    applyAwake();
+    toast(stayAwake ? "Display bleibt an, solange die App offen ist." : "Display darf wieder ausgehen.");
+  },
   cooknext(){ cookGo(1); },
   cookprev(){ cookGo(-1); },
   cooking(el){ const k = el.dataset.k; cook.checked.has(k) ? cook.checked.delete(k) : cook.checked.add(k); el.classList.toggle("on"); },
@@ -1654,7 +1669,7 @@ const H = {
   async cookexit(){
     const running = timers.filter(t => !t.done).length;
     if (running && !(await ask(running === 1 ? "Ein Timer läuft noch. Kochmodus beenden und Timer stoppen?" : running + " Timer laufen noch. Kochmodus beenden und Timer stoppen?", "Beenden", true))) return;
-    timers = []; saveTimers(); tickTimers(); keepAwake(false);
+    timers = []; saveTimers(); tickTimers();
     cook = null; view = "detail"; render(); window.scrollTo(0, 0);
   },
   plan(){ view = "plan"; shopOff = null; if (location.hash) location.hash = ""; render(); window.scrollTo(0, 0); },
@@ -1782,7 +1797,7 @@ document.addEventListener("submit", async e => {
   catch (x) { err.textContent = (x && x.message) || (x && x.code === "network" ? "Server nicht erreichbar." : "Anmeldung fehlgeschlagen."); }
   finally { btn.disabled = false; }
 });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (view === "cook") keepAwake(true); if (timers.length) ensureTick(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { applyAwake(); if (timers.length) ensureTick(); } });
 function showChangelog(){
   let seen = ""; try { seen = localStorage.getItem("rbSeenVersion") || ""; } catch (e) {}
   if (seen === APP_VERSION) return;
